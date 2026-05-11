@@ -1,216 +1,112 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'core/theme/app_theme.dart';
-import 'features/weather/presentation/bloc/search_bloc.dart';
-import 'features/weather/presentation/bloc/theme_cubit.dart';
-import 'features/weather/presentation/bloc/weather_bloc.dart';
-import 'features/weather/presentation/pages/detail_page.dart';
-import 'features/weather/presentation/pages/forecast_page.dart';
-import 'features/weather/presentation/pages/home_page.dart';
-import 'features/weather/presentation/pages/hourly_page.dart';
-import 'features/weather/presentation/pages/search_page.dart';
-import 'features/weather/presentation/pages/settings_page.dart';
-import 'features/weather/presentation/pages/splash_page.dart';
-import 'injection/injection_container.dart' as di;
+import 'package:weather_app/screens/forecast/full_forecast_screen.dart';
+import 'package:weather_app/screens/radar/full_radar_screen.dart';
+import 'package:weather_app/screens/wind_pressure/wind_pressure_screen.dart';
+import 'package:weather_app/screens/settings/settings_screen.dart';
+import 'package:weather_app/screens/notifications/notifications_screen.dart';
+import 'package:weather_app/screens/about/about_screen.dart';
+import 'core/theme.dart';
+import 'core/constants.dart';
+import 'screens/home/home_screen.dart';
+import 'screens/search/search_screen.dart';
 
-final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
+final goRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: '/',
+    errorBuilder: (context, state) => Scaffold(
+      body: Container(
+        decoration: BoxDecoration(gradient: AppTheme.bgGradient),
+        child: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.error_outline,
+                  size: 64,
+                  color: PRIMARY_ORANGE,
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  'Page Not Found',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  state.uri.toString(),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: SECONDARY_TEXT,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 32),
+                FilledButton.icon(
+                  onPressed: () => context.go('/'),
+                  icon: const Icon(Icons.home),
+                  label: const Text('Go Home'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: '/search',
+        builder: (context, state) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: '/wind-pressure',
+        builder: (context, state) => const WindPressureScreen(),
+      ),
+      GoRoute(
+        path: '/forecast',
+        builder: (context, state) => const FullForecastScreen(),
+      ),
+      GoRoute(
+        path: '/radar',
+        builder: (context, state) => const FullRadarScreen(),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/about',
+        builder: (context, state) => const AboutScreen(),
+      ),
+    ],
+  );
+});
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class WeatherApp extends ConsumerWidget {
+  const WeatherApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final GoRouter router = GoRouter(
-      navigatorKey: _rootNavigatorKey,
-      initialLocation: '/splash',
-      debugLogDiagnostics: false,
-      routes: [
-        GoRoute(
-          path: '/splash',
-          name: 'splash',
-          builder: (context, state) => const SplashPage(),
-          pageBuilder: (context, state) => CustomTransitionPage(
-            key: state.pageKey,
-            child: const SplashPage(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
-            transitionDuration: const Duration(milliseconds: 500),
-          ),
-        ),
-        GoRoute(
-          path: '/home',
-          name: 'home',
-          builder: (context, state) => const HomePage(),
-          pageBuilder: (context, state) => CustomTransitionPage(
-            key: state.pageKey,
-            child: const HomePage(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-              return SlideTransition(
-                position: animation.drive(
-                  Tween(begin: const Offset(1, 0), end: Offset.zero),
-                ),
-                child: child,
-              );
-            },
-            transitionDuration: const Duration(milliseconds: 400),
-          ),
-        ),
-        GoRoute(
-          path: '/search',
-          name: 'search',
-          builder: (context, state) => const SearchPage(),
-          pageBuilder: (context, state) => CustomTransitionPage(
-            key: state.pageKey,
-            child: const SearchPage(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-              return SlideTransition(
-                position: animation.drive(
-                  Tween(begin: const Offset(0, 1), end: Offset.zero),
-                ),
-                child: child,
-              );
-            },
-            transitionDuration: const Duration(milliseconds: 400),
-          ),
-        ),
-        GoRoute(
-          path: '/settings',
-          name: 'settings',
-          builder: (context, state) => const SettingsPage(),
-          pageBuilder: (context, state) => CustomTransitionPage(
-            key: state.pageKey,
-            child: const SettingsPage(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-              return SlideTransition(
-                position: animation.drive(
-                  Tween(begin: const Offset(1, 0), end: Offset.zero),
-                ),
-                child: child,
-              );
-            },
-            transitionDuration: const Duration(milliseconds: 400),
-          ),
-        ),
-        GoRoute(
-          path: '/hourly',
-          name: 'hourly',
-          builder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>?;
-            final hourlyData = extra?['hourlyData'] ?? [];
-            final isCelsius = extra?['isCelsius'] ?? true;
-            return HourlyPage(hourlyData: hourlyData, isCelsius: isCelsius);
-          },
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>?;
-            final hourlyData = extra?['hourlyData'] ?? [];
-            final isCelsius = extra?['isCelsius'] ?? true;
-            return CustomTransitionPage(
-              key: state.pageKey,
-              child: HourlyPage(hourlyData: hourlyData, isCelsius: isCelsius),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                return SlideTransition(
-                  position: animation.drive(
-                    Tween(begin: const Offset(0, 1), end: Offset.zero),
-                  ),
-                  child: child,
-                );
-              },
-              transitionDuration: const Duration(milliseconds: 400),
-            );
-          },
-        ),
-        GoRoute(
-          path: '/forecast',
-          name: 'forecast',
-          builder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>?;
-            final forecast = extra?['forecast'];
-            final isCelsius = extra?['isCelsius'] ?? true;
-            return ForecastPage(forecast: forecast, isCelsius: isCelsius);
-          },
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>?;
-            final forecast = extra?['forecast'];
-            final isCelsius = extra?['isCelsius'] ?? true;
-            return CustomTransitionPage(
-              key: state.pageKey,
-              child: ForecastPage(forecast: forecast, isCelsius: isCelsius),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                return SlideTransition(
-                  position: animation.drive(
-                    Tween(begin: const Offset(1, 0), end: Offset.zero),
-                  ),
-                  child: child,
-                );
-              },
-              transitionDuration: const Duration(milliseconds: 400),
-            );
-          },
-        ),
-        GoRoute(
-          path: '/details',
-          name: 'details',
-          builder: (context, state) => const DetailPage(),
-          pageBuilder: (context, state) => CustomTransitionPage(
-            key: state.pageKey,
-            child: const DetailPage(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
-            transitionDuration: const Duration(milliseconds: 300),
-          ),
-        ),
-        GoRoute(
-          path: '/detail/:cityId',
-          name: 'detail',
-          builder: (context, state) => const DetailPage(),
-          pageBuilder: (context, state) => CustomTransitionPage(
-            key: state.pageKey,
-            child: const DetailPage(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-              return SlideTransition(
-                position: animation.drive(
-                  Tween(begin: const Offset(1, 0), end: Offset.zero),
-                ),
-                child: child,
-              );
-            },
-            transitionDuration: const Duration(milliseconds: 400),
-          ),
-        ),
-      ],
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final goRouter = ref.watch(goRouterProvider);
 
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<WeatherBloc>(create: (_) => di.sl<WeatherBloc>()),
-        BlocProvider<SearchBloc>(create: (_) => di.sl<SearchBloc>()),
-        BlocProvider<ThemeCubit>(create: (_) => di.sl<ThemeCubit>()),
-      ],
-      child: BlocBuilder<ThemeCubit, ThemeMode>(
-        builder: (context, themeMode) {
-          return MaterialApp.router(
-            title: 'WeatherWave',
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
-            themeMode: themeMode,
-            routerConfig: router,
-            debugShowCheckedModeBanner: false,
-            // REMOVED: usePathUrlStrategy: true  ← not a valid parameter
-          );
-        },
-      ),
+    return MaterialApp.router(
+      title: 'WeatherWave',
+      theme: AppTheme.darkTheme,
+      routerConfig: goRouter,
+      debugShowCheckedModeBanner: false,
     );
   }
 }
