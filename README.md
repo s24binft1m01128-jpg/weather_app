@@ -1,16 +1,68 @@
-# weather_app
+🌦️ Weather App — Flutter
 
-A new Flutter project.
+A Flutter weather application designed to display weather information through a clean, responsive, and user-friendly interface.
 
-## Getting Started
+✨ Features
 
-This project is a starting point for a Flutter application.
+- 🌡️ Display current weather information
+- 🌍 Show weather details for a selected city
+- 💨 Display temperature and weather conditions
+- 📱 Responsive mobile UI
+- 🔄 Refresh weather information
 
-A few resources to get you started if this is your first Flutter project:
+«Keep only the features that are actually implemented in your app.»
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+🛠️ Tech Stack
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Flutter — Cross-platform mobile development
+- Dart — Programming language
+- REST API — Weather data integration, if implemented
+- Git & GitHub — Version control
+
+📸 Screenshots
+
+Add screenshots of your actual app interface here.
+
+Weather Home Screen| City Weather Screen
+Add screenshot here| Add screenshot here
+
+🚀 Getting Started
+
+Prerequisites
+
+- Flutter SDK
+- Dart SDK
+- Android Studio or VS Code
+
+Installation
+
+1. Clone the repository:
+   
+   git clone https://github.com/mazhar-hanif/weather_app.git
+
+2. Open the project directory:
+   
+   cd weather_app
+
+3. Install dependencies:
+   
+   flutter pub get
+
+4. Run the application:
+   
+   flutter run
+
+🔑 API Configuration
+
+If your app uses a weather API, configure your API key according to the provider's instructions. Do not commit private API keys or secrets to GitHub.
+
+👨‍💻 Developer
+
+Mazhar Hanif
+Flutter Developer | Dart | REST APIs | Firebase
+
+- GitHub: https://github.com/mazhar-hanif
+
+---
+
+Built with Flutter and Dart.
